@@ -77,6 +77,7 @@ public sealed class DocumentationTests
     {
         var services = new ServiceCollection();
         services.AddApiDocumentSource<EmptySource>().AddApiDocumentSource<EmptySource>();
+        services.Count(service => service.ServiceType == typeof(ApiEnumerationCatalog)).ShouldBe(1);
         services.AddApiDocumentationSchemas(ContractJsonContext.Default);
         using var provider = services.BuildServiceProvider();
         provider.GetServices<IApiDocumentSource>().Count().ShouldBe(1);

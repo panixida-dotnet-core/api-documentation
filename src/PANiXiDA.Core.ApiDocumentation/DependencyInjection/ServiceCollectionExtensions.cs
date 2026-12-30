@@ -19,12 +19,12 @@ public static class ServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.TryAddSingleton<ApiDocumentCatalog>();
-        services.TryAddSingleton<ApiSchemaRegistry>();
+        services.AddApiDocumentationSchemas();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IApiDocumentSource, TSource>());
         return services;
     }
 
-    /// <summary>Registers source-generated schemas for documented messages and results.</summary>
+    /// <summary>Registers generated domain enumerations and schemas for documented messages and results.</summary>
     /// <param name="services">The application services.</param>
     /// <param name="contexts">JSON contexts matching the application's payload serialization.</param>
     /// <returns>The application services.</returns>
@@ -39,6 +39,7 @@ public static class ServiceCollectionExtensions
         }
 
         services.TryAddSingleton<ApiSchemaRegistry>();
+        services.TryAddSingleton(_ => ApiEnumerationCatalog.ForEntryAssembly());
         foreach (var context in contexts)
         {
             services.AddSingleton(context);
