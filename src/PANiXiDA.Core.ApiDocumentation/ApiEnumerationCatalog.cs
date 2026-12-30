@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -59,7 +60,7 @@ public sealed class ApiEnumerationCatalog
         return _modules.TryGetValue(domain, out var enumerations) ? enumerations.Value : [];
     }
 
-    private static IReadOnlyList<ApiEnumeration> CreateSnapshot(string assemblyName, ApiEnumeration[] enumerations)
+    private static ReadOnlyCollection<ApiEnumeration> CreateSnapshot(string assemblyName, ApiEnumeration[] enumerations)
     {
         if (enumerations is null || enumerations.Any(item => item is null))
         {
@@ -67,12 +68,10 @@ public sealed class ApiEnumerationCatalog
         }
 
         var names = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var enumeration in enumerations)
+        var duplicate = enumerations.FirstOrDefault(item => !names.Add(item.Name));
+        if (duplicate is not null)
         {
-            if (!names.Add(enumeration.Name))
-            {
-                throw new InvalidOperationException($"Enumeration '{enumeration.Name}' is defined more than once in '{assemblyName}'.");
-            }
+            throw new InvalidOperationException($"Enumeration '{duplicate.Name}' is defined more than once in '{assemblyName}'.");
         }
 
         return Array.AsReadOnly(enumerations.OrderBy(item => item.Name, StringComparer.Ordinal).ToArray());
