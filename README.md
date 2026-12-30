@@ -170,9 +170,11 @@ The package is marked AOT-compatible. Complete application compatibility also de
 ├── src/PANiXiDA.Core.ApiDocumentation/
 │   ├── AsyncApi/
 │   ├── DependencyInjection/
+│   ├── Enumerations/
 │   └── PANiXiDA.Core.ApiDocumentation.csproj
 ├── tests/PANiXiDA.Core.ApiDocumentation.Tests.Domain/
 ├── tests/PANiXiDA.Core.ApiDocumentation.UnitTests/
+│   └── Enumerations/
 ├── .github/workflows/ci.yml
 ├── Directory.Build.props
 ├── Directory.Build.targets

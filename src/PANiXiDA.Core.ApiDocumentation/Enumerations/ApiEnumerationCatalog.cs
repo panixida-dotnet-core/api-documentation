@@ -4,7 +4,7 @@ using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
-namespace PANiXiDA.Core.ApiDocumentation;
+namespace PANiXiDA.Core.ApiDocumentation.Enumerations;
 
 /// <summary>Provides the domain enumerations discovered at compile time for one application.</summary>
 public sealed class ApiEnumerationCatalog

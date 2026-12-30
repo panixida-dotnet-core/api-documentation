@@ -5,6 +5,8 @@ using System.Text.Json.Serialization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
+using PANiXiDA.Core.ApiDocumentation.Enumerations;
+
 namespace PANiXiDA.Core.ApiDocumentation.DependencyInjection;
 
 /// <summary>Registers renderer-independent API documentation services.</summary>

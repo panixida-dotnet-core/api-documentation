@@ -1,9 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
 
 using PANiXiDA.Core.ApiDocumentation.DependencyInjection;
+using PANiXiDA.Core.ApiDocumentation.Enumerations;
 using PANiXiDA.Core.ApiDocumentation.Tests.Domain.Common.Enumerations;
 
-namespace PANiXiDA.Core.ApiDocumentation.UnitTests;
+namespace PANiXiDA.Core.ApiDocumentation.UnitTests.Enumerations;
 
 public sealed class ApiEnumerationCatalogTests
 {

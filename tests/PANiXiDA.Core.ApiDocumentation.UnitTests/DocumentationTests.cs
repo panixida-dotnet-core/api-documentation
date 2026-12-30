@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 using PANiXiDA.Core.ApiDocumentation.AsyncApi;
 using PANiXiDA.Core.ApiDocumentation.DependencyInjection;
+using PANiXiDA.Core.ApiDocumentation.Enumerations;
 
 namespace PANiXiDA.Core.ApiDocumentation.UnitTests;
 

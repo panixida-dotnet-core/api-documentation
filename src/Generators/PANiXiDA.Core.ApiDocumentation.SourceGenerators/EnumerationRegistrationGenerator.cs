@@ -115,7 +115,7 @@ public sealed class EnumerationRegistrationGenerator : IIncrementalGenerator
 
     private static void AppendRegistration(StringBuilder builder, string assemblyName, INamedTypeSymbol[] types)
     {
-        builder.AppendLine("        global::PANiXiDA.Core.ApiDocumentation.ApiEnumerationCatalog.RegisterAssembly(")
+        builder.AppendLine("        global::PANiXiDA.Core.ApiDocumentation.Enumerations.ApiEnumerationCatalog.RegisterAssembly(")
             .Append("            typeof(GeneratedEnumerationRegistrations).Assembly, ")
             .Append(SymbolDisplay.FormatLiteral(assemblyName, true)).AppendLine(", static () =>")
             .AppendLine("            [");
@@ -125,7 +125,7 @@ public sealed class EnumerationRegistrationGenerator : IIncrementalGenerator
             var fullName = type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
             var displayName = HasDisplayName(type) ? ", value.DisplayName" : "";
             builder.AppendLine($"                new({name}, global::System.Linq.Enumerable.Select({fullName}.GetAll(),")
-                .AppendLine($"                    static value => new global::PANiXiDA.Core.ApiDocumentation.ApiEnumerationValue(value.Id, value.Name{displayName}))),");
+                .AppendLine($"                    static value => new global::PANiXiDA.Core.ApiDocumentation.Enumerations.ApiEnumerationValue(value.Id, value.Name{displayName}))),");
         }
 
         builder.AppendLine("            ]);");

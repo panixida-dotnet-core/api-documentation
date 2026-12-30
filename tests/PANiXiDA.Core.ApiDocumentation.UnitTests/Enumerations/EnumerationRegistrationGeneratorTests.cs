@@ -1,11 +1,12 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
+using PANiXiDA.Core.ApiDocumentation.Enumerations;
 using PANiXiDA.Core.ApiDocumentation.SourceGenerators;
 using PANiXiDA.Core.ApiDocumentation.Tests.Domain.Common.Enumerations;
 using PANiXiDA.Core.Domain.Enumerations;
 
-namespace PANiXiDA.Core.ApiDocumentation.UnitTests;
+namespace PANiXiDA.Core.ApiDocumentation.UnitTests.Enumerations;
 
 public sealed class EnumerationRegistrationGeneratorTests
 {

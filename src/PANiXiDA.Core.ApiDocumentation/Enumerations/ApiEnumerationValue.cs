@@ -1,4 +1,4 @@
-namespace PANiXiDA.Core.ApiDocumentation;
+namespace PANiXiDA.Core.ApiDocumentation.Enumerations;
 
 /// <summary>Describes a domain enumeration value independently of its transport.</summary>
 public sealed class ApiEnumerationValue

@@ -1,4 +1,4 @@
-namespace PANiXiDA.Core.ApiDocumentation;
+namespace PANiXiDA.Core.ApiDocumentation.Enumerations;
 
 /// <summary>Describes a named domain enumeration and its ordered values.</summary>
 public sealed class ApiEnumeration
