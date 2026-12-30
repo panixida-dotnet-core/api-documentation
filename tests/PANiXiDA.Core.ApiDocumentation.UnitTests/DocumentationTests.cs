@@ -5,7 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 using PANiXiDA.Core.ApiDocumentation.AsyncApi;
 using PANiXiDA.Core.ApiDocumentation.DependencyInjection;
-using PANiXiDA.Core.ApiDocumentation.Enumerations;
 
 namespace PANiXiDA.Core.ApiDocumentation.UnitTests;
 
@@ -78,12 +77,11 @@ public sealed class DocumentationTests
     {
         var services = new ServiceCollection();
         services.AddApiDocumentSource<EmptySource>().AddApiDocumentSource<EmptySource>();
-        services.Count(service => service.ServiceType == typeof(ApiEnumerationCatalog)).ShouldBe(1);
         services.AddApiDocumentationSchemas(ContractJsonContext.Default);
         using var provider = services.BuildServiceProvider();
         provider.GetServices<IApiDocumentSource>().Count().ShouldBe(1);
         provider.GetRequiredService<ApiDocumentCatalog>().GetDocuments().ShouldBeEmpty();
-        provider.GetRequiredService<ApiSchemaRegistry>().GetSchema(typeof(Payload)).ShouldNotBeNull();
+        provider.GetServices<ApiSchemaRegistry>().Single().GetSchema(typeof(Payload)).ShouldNotBeNull();
         Should.Throw<ArgumentNullException>(() => ServiceCollectionExtensions.AddApiDocumentSource<EmptySource>(null!));
         Should.Throw<ArgumentNullException>(() => ServiceCollectionExtensions.AddApiDocumentationSchemas(null!));
         Should.Throw<ArgumentNullException>(() => services.AddApiDocumentationSchemas(null!));
@@ -114,7 +112,10 @@ public sealed class DocumentationTests
         document["operations"]!["GetState"]!["security"]!.AsArray().Count.ShouldBe(1);
         document["channels"]!["/hubs/state"]!["servers"]!.AsArray().Count.ShouldBe(1);
         document["components"]!["securitySchemes"]!["Bearer"]!["scheme"]!.GetValue<string>().ShouldBe("bearer");
-        document["components"]!["messages"]!["StateChanged"]!["payload"]!["schemaFormat"]!.GetValue<string>().ShouldContain("2020-12");
+        var payload = document["components"]!["messages"]!["StateChanged"]!["payload"]!;
+        payload["schemaFormat"]!.GetValue<string>().ShouldContain("2020-12");
+        payload["schema"]!["properties"]!["status"]!["enum"]!.AsArray()
+            .Select(value => value!.GetValue<string>()).ShouldBe(["Searching", "Matched"]);
 
         bindings["x-signalr"]!["target"] = "Changed";
         operation.Bindings!["x-signalr"]!["target"]!.GetValue<string>().ShouldBe("GetState");
@@ -549,7 +550,14 @@ public sealed class DocumentationTests
     }
 }
 
-internal sealed record Payload(Guid Id, string? Status);
+internal sealed record Payload(Guid Id, SearchStatus Status);
+
+[JsonConverter(typeof(JsonStringEnumConverter<SearchStatus>))]
+internal enum SearchStatus
+{
+    Searching,
+    Matched
+}
 
 internal sealed record RecursivePayload(RecursivePayload? Next, IReadOnlyList<RecursivePayload>? Children);
 
