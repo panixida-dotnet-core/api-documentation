@@ -33,6 +33,25 @@ public sealed class ApiEnumerationCatalogTests
         catalog.GetEnumerations("Other.Presentation").ShouldBeEmpty();
     }
 
+    [Fact(DisplayName = "An in-process host can select its own catalog before or after schema registration")]
+    public void UsesTheSelectedApplicationAssembly()
+    {
+        var application = typeof(FileType).Assembly;
+        const string module = "Hosted.Domain";
+        ApiEnumerationCatalog.RegisterAssembly(application, module, () => [new("HostedStatus", [])]);
+        var services = new ServiceCollection();
+        services.AddApiDocumentationSchemas();
+        services.AddApiEnumerationCatalog(application);
+        services.AddApiDocumentationSchemas();
+        using var provider = services.BuildServiceProvider();
+
+        var catalog = provider.GetServices<ApiEnumerationCatalog>().Single();
+
+        catalog.GetEnumerations(module).Single().Name.ShouldBe("HostedStatus");
+        catalog.GetEnumerations(Domain).ShouldBeEmpty();
+        ApiEnumerationCatalog.ForAssembly(typeof(ApiEnumerationCatalogTests).Assembly).GetEnumerations(module).ShouldBeEmpty();
+    }
+
     [Fact(DisplayName = "Hosts without registrations or a managed entry assembly have an empty catalog")]
     public void SupportsHostsWithoutRegistrations()
     {
@@ -92,6 +111,8 @@ public sealed class ApiEnumerationCatalogTests
     public void ValidatesRegistrations()
     {
         var host = typeof(FileType).Assembly;
+        Should.Throw<ArgumentNullException>(() => ServiceCollectionExtensions.AddApiEnumerationCatalog(null!, host));
+        Should.Throw<ArgumentNullException>(() => new ServiceCollection().AddApiEnumerationCatalog(null!));
         Should.Throw<ArgumentNullException>(() => ApiEnumerationCatalog.RegisterAssembly(null!, Domain, () => []));
         Should.Throw<ArgumentException>(() => ApiEnumerationCatalog.RegisterAssembly(host, " ", () => []));
         Should.Throw<ArgumentNullException>(() => ApiEnumerationCatalog.RegisterAssembly(host, Domain, null!));
