@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.Json.Serialization;
 using System.Diagnostics.CodeAnalysis;
 
@@ -39,7 +40,7 @@ public static class ServiceCollectionExtensions
         }
 
         services.TryAddSingleton<ApiSchemaRegistry>();
-        services.TryAddSingleton(_ => ApiEnumerationCatalog.ForEntryAssembly());
+        services.TryAddSingleton(_ => ApiEnumerationCatalog.ForAssembly(Assembly.GetEntryAssembly()));
         foreach (var context in contexts)
         {
             services.AddSingleton(context);

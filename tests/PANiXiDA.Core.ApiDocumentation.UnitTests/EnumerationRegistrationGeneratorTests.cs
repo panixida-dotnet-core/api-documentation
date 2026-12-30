@@ -26,7 +26,37 @@ public sealed class EnumerationRegistrationGeneratorTests
         Generate(kind, includeDomain, includeModule).GeneratedTrees.ShouldBeEmpty();
     }
 
-    private static GeneratorDriverRunResult Generate(OutputKind kind, bool includeDomain, bool includeModule)
+    [Theory(DisplayName = "Nested enumeration labels require a readable public instance string property")]
+    [InlineData("public string DisplayName => Name;", true)]
+    [InlineData("public int DisplayName => Id;", false)]
+    [InlineData("public static string DisplayName => string.Empty;", false)]
+    [InlineData("public string DisplayName;", false)]
+    [InlineData("public string DisplayName { set { } }", false)]
+    [InlineData("public string DisplayName { private get; set; }", false)]
+    [InlineData("[System.Runtime.CompilerServices.IndexerName(\"DisplayName\")] public string this[int index] => Name;", false)]
+    public void DiscoversOnlySupportedLabels(string member, bool expected)
+    {
+        var source = $$"""
+            using PANiXiDA.Core.Domain.Enumerations;
+
+            public class Container
+            {
+                public sealed class Option : Enumeration<Option>
+                {
+                    private Option() : base(1, "One") { }
+                    public static Option[] GetAll() => [new Option()];
+                    {{member}}
+                }
+            }
+            """;
+
+        var result = Generate(OutputKind.ConsoleApplication, includeDomain: true, includeModule: false, source);
+        var generated = result.GeneratedTrees.Single().ToString();
+        generated.ShouldContain("Container.Option.GetAll()");
+        generated.Contains("value.DisplayName", StringComparison.Ordinal).ShouldBe(expected);
+    }
+
+    private static GeneratorDriverRunResult Generate(OutputKind kind, bool includeDomain, bool includeModule, string? source = null)
     {
         var token = TestContext.Current.CancellationToken;
         var assemblies = new List<string>
@@ -46,9 +76,19 @@ public sealed class EnumerationRegistrationGeneratorTests
             assemblies.Add(typeof(FileType).Assembly.Location);
         }
 
+        var references = assemblies.Select(path => (MetadataReference)MetadataReference.CreateFromFile(path)).ToList();
+        if (source is not null)
+        {
+            var module = CSharpCompilation.Create("Example.Domain",
+                [CSharpSyntaxTree.ParseText(source, cancellationToken: token)], references,
+                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            module.GetDiagnostics(token).Where(item => item.Severity == DiagnosticSeverity.Error).ShouldBeEmpty();
+            references.Add(module.ToMetadataReference());
+        }
+
         var compilation = CSharpCompilation.Create("Example.Host",
             [CSharpSyntaxTree.ParseText("class Program { static void Main() { } }", cancellationToken: token)],
-            assemblies.Select(path => MetadataReference.CreateFromFile(path)),
+            references,
             new CSharpCompilationOptions(kind));
         var driver = CSharpGeneratorDriver.Create(new EnumerationRegistrationGenerator())
             .RunGeneratorsAndUpdateCompilation(compilation, out var updated, out var diagnostics, token);

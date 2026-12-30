@@ -16,11 +16,15 @@ public sealed class ApiEnumerationCatalog
     }
 
     /// <summary>Gets the catalog generated for a specific host assembly.</summary>
-    /// <param name="assembly">The host assembly containing the generated registration.</param>
+    /// <param name="assembly">The host assembly, or null when the process has no managed entry assembly.</param>
     /// <returns>The host's catalog, empty when no enumerations were discovered.</returns>
-    public static ApiEnumerationCatalog ForAssembly(Assembly assembly)
+    public static ApiEnumerationCatalog ForAssembly(Assembly? assembly)
     {
-        ArgumentNullException.ThrowIfNull(assembly);
+        if (assembly is null)
+        {
+            return new ApiEnumerationCatalog();
+        }
+
         RuntimeHelpers.RunModuleConstructor(assembly.ManifestModule.ModuleHandle);
         return Catalogs.GetValue(assembly, static _ => new ApiEnumerationCatalog());
     }
@@ -54,9 +58,6 @@ public sealed class ApiEnumerationCatalog
             : assemblyName;
         return _modules.TryGetValue(domain, out var enumerations) ? enumerations.Value : [];
     }
-
-    internal static ApiEnumerationCatalog ForEntryAssembly() =>
-        Assembly.GetEntryAssembly() is { } assembly ? ForAssembly(assembly) : new ApiEnumerationCatalog();
 
     private static IReadOnlyList<ApiEnumeration> CreateSnapshot(string assemblyName, ApiEnumeration[] enumerations)
     {

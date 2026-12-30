@@ -33,6 +33,13 @@ public sealed class ApiEnumerationCatalogTests
         catalog.GetEnumerations("Other.Presentation").ShouldBeEmpty();
     }
 
+    [Fact(DisplayName = "Hosts without registrations or a managed entry assembly have an empty catalog")]
+    public void SupportsHostsWithoutRegistrations()
+    {
+        ApiEnumerationCatalog.ForAssembly(typeof(ApiEnumerationCatalog).Assembly).GetEnumerations(Domain).ShouldBeEmpty();
+        ApiEnumerationCatalog.ForAssembly(null).GetEnumerations(Domain).ShouldBeEmpty();
+    }
+
     [Fact(DisplayName = "Registrations are isolated by host and evaluated once per requested module")]
     public void ResolvesOnlyTheRequestedModule()
     {
@@ -85,7 +92,6 @@ public sealed class ApiEnumerationCatalogTests
     public void ValidatesRegistrations()
     {
         var host = typeof(FileType).Assembly;
-        Should.Throw<ArgumentNullException>(() => ApiEnumerationCatalog.ForAssembly(null!));
         Should.Throw<ArgumentNullException>(() => ApiEnumerationCatalog.RegisterAssembly(null!, Domain, () => []));
         Should.Throw<ArgumentException>(() => ApiEnumerationCatalog.RegisterAssembly(host, " ", () => []));
         Should.Throw<ArgumentNullException>(() => ApiEnumerationCatalog.RegisterAssembly(host, Domain, null!));
