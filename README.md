@@ -21,7 +21,6 @@ HTTP owns OpenAPI generation, SignalR owns hub discovery, and Wolverine owns Kaf
 - Shared OpenAPI and AsyncAPI document descriptors, module names, versions, and routes.
 - Deterministic catalog ordering and duplicate name/path validation.
 - AsyncAPI 3.0 channels, send/receive operations, messages, replies, servers, bindings, and bearer requirements.
-- Compile-time discovery of domain enumerations with module-specific lookups.
 - JSON Schema export from registered source-generated `JsonSerializerContext` metadata.
 - Stable operation IDs with independent display names and summaries.
 - Shared message components and rebased local schema references.
@@ -137,27 +136,7 @@ public sealed class StateDocumentSource(ApiSchemaRegistry schemas) : IAsyncApiDo
 
 Sources are registered as singletons. Repeated registration of the same source type is ignored. Register all sources before resolving `ApiDocumentCatalog`.
 
-### Domain enumerations
-
-The included C# generator inspects the executable project's referenced `*.Domain` assemblies for public, concrete `PANiXiDA.Core.Domain.Enumerations.Enumeration<T>` types. It emits direct calls to their generated `GetAll()` methods. No runtime type scanning or reference from the presentation project to the domain project is required.
-
-Both `AddApiDocumentationSchemas` and `AddApiDocumentSource` register `ApiEnumerationCatalog` for the entry assembly. Hosts that already call `AddApiDocumentation` through Scalar get this registration automatically.
-
-```csharp
-using Microsoft.Extensions.DependencyInjection;
-using PANiXiDA.Core.ApiDocumentation;
-using PANiXiDA.Core.ApiDocumentation.DependencyInjection;
-
-var services = new ServiceCollection();
-services.AddApiDocumentationSchemas();
-using var provider = services.BuildServiceProvider();
-var catalog = provider.GetRequiredService<ApiEnumerationCatalog>();
-var enumerations = catalog.GetEnumerations("Example.Games.Presentation");
-```
-
-`Example.Games.Presentation` and `Example.Games.Domain` select the same module. The first lookup reads its enumerations in type-name order and caches the result. Each value preserves `Id`, `Name`, and the optional public string property `DisplayName` in domain order. Unknown modules return an empty list. Duplicate type names within a module fail on lookup.
-
-When the process entry assembly differs from the application under test, use `ApiEnumerationCatalog.ForAssembly` with the application assembly. Transport adapters decide how to render these definitions. Registration keeps payload schemas and serialization unchanged.
+Scalar's `AddApiDocumentation` automatically registers `ApiEnumerationCatalog` for public `Enumeration<T>` types in referenced `*.Domain` assemblies. Inject the catalog and call `catalog.GetEnumerations("Example.Games.Presentation")` to get the module's values with their IDs, names and optional display names.
 
 ### Modules, versions, and routes
 
