@@ -136,8 +136,6 @@ public sealed class StateDocumentSource(ApiSchemaRegistry schemas) : IAsyncApiDo
 
 Sources are registered as singletons. Repeated registration of the same source type is ignored. Register all sources before resolving `ApiDocumentCatalog`.
 
-Scalar's `AddApiDocumentation` automatically registers `ApiEnumerationCatalog` for public `Enumeration<T>` types in referenced `*.Domain` assemblies. Inject the catalog and call `catalog.GetEnumerations("Example.Games.Presentation")` to get the module's values with their IDs, names and optional display names.
-
 ### Modules, versions, and routes
 
 `ApiDocumentDescriptor` carries `Name`, `Title`, `Module`, `Version`, `Format`, `Path`, and `Deprecated`. The default path is `/openapi/{name}.json` or `/asyncapi/{name}.json`. An explicit path can override it.
