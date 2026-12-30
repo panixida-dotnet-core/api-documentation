@@ -72,7 +72,10 @@ var operation = new AsyncApiOperation(
 var document = AsyncApiDocumentBuilder.Build(descriptor, [operation]);
 Console.WriteLine(document.ToJsonString());
 
-internal sealed record StateChanged(Guid Id, string? Status);
+internal sealed record StateChanged(Guid Id, SearchStatus Status);
+
+[JsonConverter(typeof(JsonStringEnumConverter<SearchStatus>))]
+internal enum SearchStatus { Searching, Matched }
 
 [JsonSerializable(typeof(StateChanged))]
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
@@ -166,15 +169,11 @@ The package is marked AOT-compatible. Complete application compatibility also de
 
 ```text
 .
-├── src/Generators/PANiXiDA.Core.ApiDocumentation.SourceGenerators/
 ├── src/PANiXiDA.Core.ApiDocumentation/
 │   ├── AsyncApi/
 │   ├── DependencyInjection/
-│   ├── Enumerations/
 │   └── PANiXiDA.Core.ApiDocumentation.csproj
-├── tests/PANiXiDA.Core.ApiDocumentation.Tests.Domain/
 ├── tests/PANiXiDA.Core.ApiDocumentation.UnitTests/
-│   └── Enumerations/
 ├── .github/workflows/ci.yml
 ├── Directory.Build.props
 ├── Directory.Build.targets
@@ -254,7 +253,6 @@ Every pull request and push to `main` runs formatting, tests, and mandatory Sona
 | `ApiDocumentCatalog` | Aggregate sources and validate document identities |
 | `IApiDocumentSource` | List transport-owned document descriptors |
 | `IAsyncApiDocumentSource` | Generate AsyncAPI documents by name |
-| `ApiEnumerationCatalog`, `ApiEnumeration`, `ApiEnumerationValue` | Look up generated enumeration metadata by module assembly |
 | `ApiSchemaRegistry` | Export payload schemas from generated JSON metadata |
 | `ApiDocumentNames` | Normalize module/transport/version document names |
 | `ApiOperationMetadata` | Display name and optional summary |
@@ -276,7 +274,7 @@ Every pull request and push to `main` runs formatting, tests, and mandatory Sona
 
 ### Package contents
 
-The package includes the `net10.0` library, the C# generator under `analyzers/dotnet/cs`, XML documentation, README, package icon, and Source Link metadata. Repository packaging also produces a symbols package.
+The package includes the `net10.0` library, XML documentation, README, package icon, and Source Link metadata. Repository packaging also produces a symbols package.
 
 ## Roadmap / TODO
 
