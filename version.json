@@ -11,8 +11,7 @@
     }
   },
   "pathFilters": [
-    ":/src/PANiXiDA.Core.ApiDocumentation/",
-    ":/src/Generators/",
+    ":/src/",
     ":/Directory.Build.props",
     ":/Directory.Build.targets",
     ":/Directory.Packages.props",
