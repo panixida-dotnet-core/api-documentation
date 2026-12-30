@@ -1,8 +1,11 @@
-using System.Text.Json.Serialization;
 using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
+using System.Text.Json.Serialization;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+
+using PANiXiDA.Core.ApiDocumentation.Enumerations;
 
 namespace PANiXiDA.Core.ApiDocumentation.DependencyInjection;
 
@@ -19,12 +22,23 @@ public static class ServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.TryAddSingleton<ApiDocumentCatalog>();
-        services.TryAddSingleton<ApiSchemaRegistry>();
+        services.AddApiDocumentationSchemas();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IApiDocumentSource, TSource>());
         return services;
     }
 
-    /// <summary>Registers source-generated schemas for documented messages and results.</summary>
+    /// <summary>Selects the application catalog when a different assembly starts the process.</summary>
+    /// <param name="services">The application services.</param>
+    /// <param name="applicationAssembly">The executable assembly that owns the generated registrations.</param>
+    /// <returns>The application services.</returns>
+    public static IServiceCollection AddApiEnumerationCatalog(this IServiceCollection services, Assembly applicationAssembly)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(applicationAssembly);
+        return services.Replace(ServiceDescriptor.Singleton(ApiEnumerationCatalog.ForAssembly(applicationAssembly)));
+    }
+
+    /// <summary>Registers generated domain enumerations and schemas for documented messages and results.</summary>
     /// <param name="services">The application services.</param>
     /// <param name="contexts">JSON contexts matching the application's payload serialization.</param>
     /// <returns>The application services.</returns>
@@ -39,6 +53,7 @@ public static class ServiceCollectionExtensions
         }
 
         services.TryAddSingleton<ApiSchemaRegistry>();
+        services.TryAddSingleton(_ => ApiEnumerationCatalog.ForAssembly(Assembly.GetEntryAssembly()));
         foreach (var context in contexts)
         {
             services.AddSingleton(context);

@@ -4,6 +4,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
         <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
         <PackageReference Include="Shouldly" />
         <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
@@ -12,7 +13,10 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\src\PANiXiDA.Core.ApiDocumentation\PANiXiDA.Core.ApiDocumentation.csproj" />
+        <ProjectReference Include="../../src/PANiXiDA.Core.ApiDocumentation/PANiXiDA.Core.ApiDocumentation.csproj" />
+        <ProjectReference Include="../PANiXiDA.Core.ApiDocumentation.Tests.Domain/PANiXiDA.Core.ApiDocumentation.Tests.Domain.csproj" />
+        <ProjectReference Include="../../src/Generators/PANiXiDA.Core.ApiDocumentation.SourceGenerators/PANiXiDA.Core.ApiDocumentation.SourceGenerators.csproj"
+                          OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
     </ItemGroup>
 
     <ItemGroup>
